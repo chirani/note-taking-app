@@ -36,10 +36,10 @@ const TodoListItem: React.FC<TodoListItemProps> = ({ todo }) => {
         <View style={styles.meta}>
           <Ionicons
             name="calendar-outline"
-            size={12}
+            size={16}
             color={colors.colorBaseContent}
           />
-          <ThemedText size="x-small" style={styles.secondary}>
+          <ThemedText size="small" style={styles.secondary}>
             {formatDueDateValue(todo.dueDate)}
           </ThemedText>
         </View>
@@ -51,7 +51,7 @@ const TodoListItem: React.FC<TodoListItemProps> = ({ todo }) => {
               key={`${tag}-${index}`}
               style={[styles.tag, { backgroundColor: colors.colorBase300 }]}
             >
-              <ThemedText size="x-small">{tag}</ThemedText>
+              <ThemedText size="small">{tag}</ThemedText>
             </ThemedView>
           ))}
         </View>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   meta: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   tags: {
     flexDirection: "row",

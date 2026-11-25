@@ -1,9 +1,9 @@
 import TodoListItem from "@/components/TodoListItem";
-import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { ThemedButton, ThemedText, ThemedView } from "@/components/ui";
+import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { spacing } from "@/config/ui";
-import { useDrafts } from "@/hooks/useDrafts";
 import { useTheme } from "@/hooks/theme";
+import { useDrafts } from "@/hooks/useDrafts";
 import { useTodos } from "@/hooks/useTodos";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
@@ -45,7 +45,7 @@ export default function Home() {
           <ThemedButton
             variant="outline"
             accessibilityLabel={`Drafts, ${draftCount}`}
-            onPress={() => router.navigate("/drafts")}
+            onPress={() => router.push("/drafts")}
           >
             {`Drafts (${draftCount})`}
           </ThemedButton>
