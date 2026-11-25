@@ -1,3 +1,4 @@
+import type { ThemeMode } from "@/db/settings";
 import { Appearance } from "react-native";
 import { create } from "zustand";
 
@@ -72,44 +73,57 @@ export const lightTheme: ThemeColors = {
 
 export type ThemeColorKey = keyof ThemeColors;
 
-type ThemeMode = "light" | "dark";
-
 function getSystemMode(): ThemeMode {
   return Appearance.getColorScheme() === "dark" ? "dark" : "light";
+}
+
+function themeModeState(mode: ThemeMode) {
+  return {
+    mode,
+    colors: mode === "dark" ? darkTheme : lightTheme,
+  };
 }
 
 interface ThemeState {
   mode: ThemeMode;
   colors: ThemeColors;
+  /** Applies a system-driven theme change. */
   setMode: (mode: ThemeMode) => void;
+  /** Applies an explicit user choice and stops following the OS. */
+  setUserMode: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   setCustomTheme: (colors: ThemeColors) => void;
 }
 
 const initialMode = getSystemMode();
 
+// Until the user picks a theme (or one is loaded from SQLite), follow the OS.
+let followsSystem = true;
+
 export const useTheme = create<ThemeState>()((set) => ({
   mode: initialMode,
   colors: initialMode === "dark" ? darkTheme : lightTheme,
-  setMode: (mode) =>
-    set({
-      mode,
-      colors: mode === "dark" ? darkTheme : lightTheme,
-    }),
-  toggleTheme: () =>
-    set((state) => {
-      const nextMode = state.mode === "light" ? "dark" : "light";
-      return {
-        mode: nextMode,
-        colors: nextMode === "dark" ? darkTheme : lightTheme,
-      };
-    }),
+  setMode: (mode) => set(themeModeState(mode)),
+  setUserMode: (mode) => {
+    followsSystem = false;
+    set(themeModeState(mode));
+  },
+  toggleTheme: () => {
+    followsSystem = false;
+    set((state) => themeModeState(state.mode === "light" ? "dark" : "light"));
+  },
   setCustomTheme: (colors) => set({ colors }),
 }));
 
-// Keep the in-memory theme in sync with the OS light/dark setting.
+/** Applies the theme saved in SQLite; it then takes precedence over the OS. */
+export function hydrateThemeMode(mode: ThemeMode) {
+  useTheme.getState().setUserMode(mode);
+}
+
+// Keep the in-memory theme in sync with the OS light/dark setting, unless the
+// user has chosen a theme explicitly.
 Appearance.addChangeListener(({ colorScheme }) => {
-  if (colorScheme) {
+  if (followsSystem && colorScheme) {
     useTheme.getState().setMode(colorScheme === "dark" ? "dark" : "light");
   }
 });

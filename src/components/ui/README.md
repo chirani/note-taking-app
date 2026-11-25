@@ -440,8 +440,9 @@ Structure and metrics:
   if you need the animated wrapper itself to participate in layout.
 - **`ThemedText` has no theme default.** It only provides presets; pass `color`
   from `useTheme().colors` when the text is not the platform default.
-- **Theme is in-memory.** `useTheme` starts in `light` and does not persist;
-  `mode` resets on reload unless you add storage.
+- **Theme is persisted in SQLite.** `useTheme` follows the OS until the user
+  toggles it; the chosen `light`/`dark` mode is stored in the `settings` table
+  (key `theme_mode`) and restored before the splash screen hides.
 - **`ThemedView` / `ThemedScrollView` set only the background.** Text color,
   status bar, and scroll indicators are left to the calling screen.
 

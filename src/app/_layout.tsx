@@ -1,5 +1,5 @@
-import { DATABASE_NAME, migrateDbIfNeeded } from "@/db";
-import { useTheme } from "@/hooks/theme";
+import { DATABASE_NAME, createDb, getThemeMode, migrateDbIfNeeded } from "@/db";
+import { hydrateThemeMode, useTheme } from "@/hooks/theme";
 import { QueryProvider } from "@/providers/query-provider";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -19,6 +19,15 @@ export default function RootLayout() {
   const initializeDatabase = useCallback(async (db: SQLiteDatabase) => {
     try {
       await migrateDbIfNeeded(db);
+
+      try {
+        const savedMode = await getThemeMode(createDb(db));
+        if (savedMode) {
+          hydrateThemeMode(savedMode);
+        }
+      } catch (error) {
+        console.error("Failed to restore the saved theme", error);
+      }
     } catch (error) {
       console.error("Failed to initialize the database", error);
       setDbError(error instanceof Error ? error : new Error(String(error)));

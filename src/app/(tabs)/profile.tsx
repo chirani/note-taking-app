@@ -1,15 +1,27 @@
 import { ThemedText, ThemedView } from "@/components/ui";
 import { spacing } from "@/config/ui";
+import { setThemeMode } from "@/db";
 import { useTheme } from "@/hooks/theme";
+import { useDb } from "@/hooks/useDb";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
 import { TouchableOpacity } from "react-native";
 
 export default function Profile() {
   const { colors, mode, toggleTheme } = useTheme();
+  const db = useDb();
+
+  const handleToggleTheme = () => {
+    const nextMode = useTheme.getState().mode === "dark" ? "light" : "dark";
+    toggleTheme();
+    void setThemeMode(db, nextMode).catch((error) => {
+      console.error("Failed to save the theme", error);
+    });
+  };
+
   return (
     <ThemedView style={{ flex: 1, paddingHorizontal: spacing.xl }}>
       <ThemedView style={{ height: 20 }} />
-      <TouchableOpacity onPressOut={() => toggleTheme()}>
+      <TouchableOpacity onPressOut={handleToggleTheme}>
         <ThemedView
           style={{
             alignItems: "center",

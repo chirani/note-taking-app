@@ -43,3 +43,14 @@ export const drafts = sqliteTable("drafts", {
 });
 
 export type Draft = typeof drafts.$inferSelect;
+
+/** App-wide key/value preferences, such as the selected light/dark theme. */
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: text("updated_at")
+    .notNull()
+    .default(sql`(datetime('now'))`),
+});
+
+export type Setting = typeof settings.$inferSelect;
