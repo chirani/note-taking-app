@@ -38,6 +38,55 @@ export function formatDueDateValue(value: string): string {
   return date ? formatDueDate(date) : value;
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Parses a stored due date for countdown purposes. Date-only values, such as
+ * the column's `date(...)` default, are treated as 9:00 AM local to match the
+ * New Todo screen's default time.
+ */
+function parseDueDateForCountdown(value: string): Date | null {
+  const date = parseDueDate(value);
+  if (date) return date;
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const [, year, month, day] = match;
+  const dateOnly = new Date(Number(year), Number(month) - 1, Number(day), 9, 0);
+  return Number.isNaN(dateOnly.getTime()) ? null : dateOnly;
+}
+
+/**
+ * A human-readable countdown to a stored due date, e.g. `due in 25 hours` or
+ * `overdue by 3 hours`. Hours are rounded to the nearest whole hour. Returns an
+ * empty string when the value cannot be parsed, so callers can skip it.
+ */
+export function formatHoursUntilDue(
+  value: string,
+  now: Date = new Date(),
+): string {
+  const due = parseDueDateForCountdown(value);
+  if (!due) return "";
+
+  const diffMs = due.getTime() - now.getTime();
+  if (!Number.isFinite(diffMs)) return "";
+
+  const hours = Math.round(Math.abs(diffMs) / HOUR_MS);
+  if (!Number.isFinite(hours)) return "";
+
+  if (hours === 0) {
+    return diffMs >= 0
+      ? "due in less than 1 hour"
+      : "overdue by less than 1 hour";
+  }
+
+  const unit = hours === 1 ? "hour" : "hours";
+  return diffMs >= 0
+    ? `due in ${hours} ${unit}`
+    : `overdue by ${hours} ${unit}`;
+}
+
 /**
  * Parses a SQLite `datetime('now')` timestamp, which is UTC without a zone
  * marker (`YYYY-MM-DD HH:MM:SS`).

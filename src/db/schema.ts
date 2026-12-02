@@ -1,10 +1,16 @@
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+/** Lifecycle states a todo can be in. */
+export const todoStatuses = ["todo", "done"] as const;
+
+export type TodoStatus = (typeof todoStatuses)[number];
+
 export const todos = sqliteTable("todos", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
   body: text("body"),
+  status: text("status", { enum: todoStatuses }).notNull().default("todo"),
   tags: text("tags", { mode: "json" })
     .$type<string[]>()
     .notNull()

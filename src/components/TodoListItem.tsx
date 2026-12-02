@@ -1,20 +1,33 @@
+import HoldToConfirmButton from "@/components/HoldToConfirmButton";
 import { ThemedText, ThemedView } from "@/components/ui";
 import { spacing } from "@/config/ui";
 import type { Todo } from "@/db";
 import { useTheme } from "@/hooks/theme";
-import { formatDueDateValue } from "@/lib/date";
+import { formatDueDateValue, formatHoursUntilDue } from "@/lib/date";
 import { markdownPreview } from "@/lib/text";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { StyleSheet, View } from "react-native";
 
+/** How long the Done button must be held before the todo is completed. */
+const HOLD_DURATION_MS = 3000;
+
 export interface TodoListItemProps {
   todo: Todo;
+  /** Marks the todo as done. The row leaves the open list afterwards. */
+  onMarkDone?: () => void;
+  /** Shows a spinner on the Done button while the update is saved. */
+  completing?: boolean;
 }
 
-/** A read-only summary row for a todo: title, body preview, due date, tags. */
-const TodoListItem: React.FC<TodoListItemProps> = ({ todo }) => {
+/** A summary row for a todo: title, body preview, due date, tags, Done hold. */
+const TodoListItem: React.FC<TodoListItemProps> = ({
+  todo,
+  onMarkDone,
+  completing = false,
+}) => {
   const { colors } = useTheme();
   const preview = todo.body ? markdownPreview(todo.body) : "";
+  const timeLeft = formatHoursUntilDue(todo.dueDate);
 
   return (
     <ThemedView
@@ -40,7 +53,9 @@ const TodoListItem: React.FC<TodoListItemProps> = ({ todo }) => {
             color={colors.colorBaseContent}
           />
           <ThemedText size="small" style={styles.secondary}>
-            {formatDueDateValue(todo.dueDate)}
+            {timeLeft
+              ? `${formatDueDateValue(todo.dueDate)} (${timeLeft})`
+              : formatDueDateValue(todo.dueDate)}
           </ThemedText>
         </View>
       </View>
@@ -54,6 +69,26 @@ const TodoListItem: React.FC<TodoListItemProps> = ({ todo }) => {
               <ThemedText size="small">{tag}</ThemedText>
             </ThemedView>
           ))}
+        </View>
+      )}
+      {onMarkDone && (
+        <View style={styles.actions}>
+          <HoldToConfirmButton
+            label="Hold to complete"
+            icon="checkmark-circle-outline"
+            color={colors.colorAccent}
+            holdDuration={HOLD_DURATION_MS}
+            pending={completing}
+            onConfirm={onMarkDone}
+            accessibilityLabel={`Hold to mark ${todo.title} as done`}
+            accessibilityHint={`Press and hold for ${
+              HOLD_DURATION_MS / 1000
+            } seconds`}
+            accessibilityActions={[{ name: "activate", label: "Mark as done" }]}
+            onAccessibilityAction={(event) => {
+              if (event.nativeEvent.actionName === "activate") onMarkDone();
+            }}
+          />
         </View>
       )}
     </ThemedView>
@@ -91,6 +126,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: 4,
+  },
+  actions: {
+    alignSelf: "stretch",
+    marginTop: spacing.lg,
   },
 });
 

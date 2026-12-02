@@ -2,22 +2,74 @@ import TodoListItem from "@/components/TodoListItem";
 import { ThemedButton, ThemedText, ThemedView } from "@/components/ui";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { spacing } from "@/config/ui";
+import { updateTodo, type Todo } from "@/db";
+import { useDb } from "@/hooks/useDb";
 import { useTheme } from "@/hooks/theme";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useTodos } from "@/hooks/useTodos";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useRef } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  StyleSheet,
+  View,
+} from "react-native";
 
 const ItemSeparator = () => <View style={styles.itemSeparator} />;
 
 export default function Home() {
+  const db = useDb();
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const todosQuery = useTodos();
   const draftsQuery = useDrafts();
   const firstFocusRef = useRef(true);
+  const [completingId, setCompletingId] = useState<number | null>(null);
+  const [lastDone, setLastDone] = useState<{
+    id: number;
+    title: string;
+  } | null>(null);
+
+  // The undo bar is a convenience, not a mode: it fades away on its own.
+  useEffect(() => {
+    if (!lastDone) return;
+    const timeout = setTimeout(() => setLastDone(null), 6000);
+    return () => clearTimeout(timeout);
+  }, [lastDone]);
+
+  const handleMarkDone = async (todo: Todo) => {
+    if (completingId !== null) return;
+
+    setCompletingId(todo.id);
+    try {
+      await updateTodo(db, todo.id, { status: "done" });
+      setLastDone({ id: todo.id, title: todo.title });
+      await queryClient.invalidateQueries({ queryKey: ["todos"] });
+    } catch (error) {
+      console.error("Failed to mark todo as done", error);
+      Alert.alert("Couldn't update todo", "Please try again.");
+    } finally {
+      setCompletingId(null);
+    }
+  };
+
+  const handleUndo = async () => {
+    if (!lastDone) return;
+
+    const { id, title } = lastDone;
+    setLastDone(null);
+    try {
+      await updateTodo(db, id, { status: "todo" });
+      await queryClient.invalidateQueries({ queryKey: ["todos"] });
+    } catch (error) {
+      console.error("Failed to reopen todo", error);
+      Alert.alert("Couldn't reopen todo", "Please try again.");
+      setLastDone({ id, title });
+    }
+  };
 
   // A todo saved on the New Todo screen must show up when this tab regains
   // focus, and drafts written on the way out must update the button count.
@@ -48,6 +100,23 @@ export default function Home() {
             onPress={() => router.push("/drafts")}
           >
             {`Drafts (${draftCount})`}
+          </ThemedButton>
+        </View>
+      )}
+      {lastDone && (
+        <View style={styles.undoBar}>
+          <ThemedText
+            size="small"
+            numberOfLines={1}
+            style={styles.undoText}
+          >{`Marked "${lastDone.title}" done`}</ThemedText>
+          <ThemedButton
+            size="sm"
+            variant="transparent"
+            accessibilityLabel={`Undo marking ${lastDone.title} as done`}
+            onPress={() => void handleUndo()}
+          >
+            Undo
           </ThemedButton>
         </View>
       )}
@@ -84,7 +153,13 @@ export default function Home() {
         <FlatList
           data={todos}
           keyExtractor={(todo) => `todo-${todo.id}`}
-          renderItem={({ item }) => <TodoListItem todo={item} />}
+          renderItem={({ item }) => (
+            <TodoListItem
+              todo={item}
+              completing={completingId === item.id}
+              onMarkDone={() => void handleMarkDone(item)}
+            />
+          )}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={styles.content}
         />
@@ -108,6 +183,17 @@ const styles = StyleSheet.create({
   draftsBar: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
+  },
+  undoBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+  },
+  undoText: {
+    flex: 1,
+    opacity: 0.7,
   },
   content: {
     paddingHorizontal: spacing.xl,

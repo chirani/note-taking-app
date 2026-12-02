@@ -10,11 +10,20 @@ export interface NewTodo {
 }
 
 export type TodoUpdate = Partial<
-  Pick<Todo, "title" | "body" | "tags" | "dueDate">
+  Pick<Todo, "title" | "body" | "tags" | "dueDate" | "status">
 >;
 
 export async function listTodos(db: AppDatabase): Promise<Todo[]> {
   return db.select().from(todos).orderBy(asc(todos.dueDate), desc(todos.id));
+}
+
+/** Todos that still need doing, in due-date order. */
+export async function listOpenTodos(db: AppDatabase): Promise<Todo[]> {
+  return db
+    .select()
+    .from(todos)
+    .where(eq(todos.status, "todo"))
+    .orderBy(asc(todos.dueDate), desc(todos.id));
 }
 
 export async function getTodo(
