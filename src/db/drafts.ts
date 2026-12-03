@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "./client";
-import { drafts, type Draft } from "./schema";
+import { drafts, todos, type Draft, type Todo } from "./schema";
 
 export interface NewDraft {
   title: string;
@@ -10,6 +10,13 @@ export interface NewDraft {
 }
 
 export type DraftUpdate = Partial<Pick<Draft, "title" | "body" | "dueDate">>;
+
+export interface DraftPromotion {
+  title: string;
+  body?: string | null;
+  /** Local `YYYY-MM-DDTHH:mm`, the same format used by todos. */
+  dueDate: string;
+}
 
 export async function listDrafts(db: AppDatabase): Promise<Draft[]> {
   return db
@@ -65,6 +72,42 @@ export async function updateDraft(
     .returning();
 
   return updated ?? null;
+}
+
+/**
+ * Turns a draft into a todo and removes the draft in one transaction. Returns
+ * `null` when the draft no longer exists, so nothing is created.
+ */
+export async function promoteDraftToTodo(
+  db: AppDatabase,
+  id: number,
+  todo: DraftPromotion,
+): Promise<Todo | null> {
+  return db.transaction(async (tx) => {
+    const removed = await tx
+      .delete(drafts)
+      .where(eq(drafts.id, id))
+      .returning({ id: drafts.id });
+
+    if (removed.length === 0) {
+      return null;
+    }
+
+    const [created] = await tx
+      .insert(todos)
+      .values({
+        title: todo.title,
+        body: todo.body ?? null,
+        dueDate: todo.dueDate,
+      })
+      .returning();
+
+    if (!created) {
+      throw new Error("Failed to read the todo that was just created.");
+    }
+
+    return created;
+  });
 }
 
 export async function deleteDraft(

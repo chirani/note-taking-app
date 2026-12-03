@@ -114,6 +114,13 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: colors.colorBase100 },
               }}
             />
+            <Stack.Screen
+              name="draft/edit/[id]"
+              options={{
+                presentation: "modal",
+                contentStyle: { backgroundColor: colors.colorBase100 },
+              }}
+            />
           </Stack>
         </QueryProvider>
       </SQLiteProvider>

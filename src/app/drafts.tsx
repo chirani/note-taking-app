@@ -6,17 +6,45 @@ import {
   ThemedView,
 } from "@/components/ui";
 import { spacing } from "@/config/ui";
+import { deleteDraft, type Draft } from "@/db";
+import { useDb } from "@/hooks/useDb";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useTheme } from "@/hooks/theme";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  StyleSheet,
+  View,
+} from "react-native";
 
 const ItemSeparator = () => <View style={styles.itemSeparator} />;
 
 export default function DraftsScreen() {
+  const db = useDb();
   const { colors } = useTheme();
+  const queryClient = useQueryClient();
   const draftsQuery = useDrafts();
   const drafts = draftsQuery.data ?? [];
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  const handleDeleteDraft = async (draft: Draft) => {
+    if (deletingId !== null) return;
+
+    setDeletingId(draft.id);
+    try {
+      await deleteDraft(db, draft.id);
+      await queryClient.invalidateQueries({ queryKey: ["drafts"] });
+    } catch (error) {
+      console.error("Failed to delete draft", error);
+      Alert.alert("Couldn't delete draft", "Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const close = () => {
     if (router.canGoBack()) {
@@ -73,7 +101,19 @@ export default function DraftsScreen() {
         <FlatList
           data={drafts}
           keyExtractor={(draft) => `draft-${draft.id}`}
-          renderItem={({ item }) => <DraftListItem draft={item} />}
+          renderItem={({ item }) => (
+            <DraftListItem
+              draft={item}
+              deleting={deletingId === item.id}
+              onPress={() =>
+                router.navigate({
+                  pathname: "/draft/edit/[id]",
+                  params: { id: item.id },
+                })
+              }
+              onDelete={() => void handleDeleteDraft(item)}
+            />
+          )}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={styles.content}
         />

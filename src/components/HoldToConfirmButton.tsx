@@ -42,6 +42,8 @@ export interface HoldToConfirmButtonProps extends Omit<
   icon?: IoniconsIconName;
   /** Fill and border color. Defaults to the theme's `colorPrimary`. */
   color?: string;
+  /** Color of the progress fill. Defaults to the theme's `colorError`. */
+  progressColor?: string;
 }
 
 /**
@@ -57,6 +59,7 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
   pending = false,
   icon,
   color,
+  progressColor,
   style,
   accessibilityState,
   accessibilityLabel,
@@ -143,7 +146,7 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
             pointerEvents="none"
             style={[
               styles.progressFill,
-              { backgroundColor: colors.colorError },
+              { backgroundColor: progressColor ?? colors.colorError },
               progressStyle,
             ]}
           />
