@@ -41,11 +41,11 @@ export function formatDueDateValue(value: string): string {
 const HOUR_MS = 60 * 60 * 1000;
 
 /**
- * Parses a stored due date for countdown purposes. Date-only values, such as
- * the column's `date(...)` default, are treated as 9:00 AM local to match the
- * New Todo screen's default time.
+ * Parses a stored due date, including date-only values such as the column's
+ * `date(...)` default, which are treated as 9:00 AM local to match the New Todo
+ * screen's default time.
  */
-function parseDueDateForCountdown(value: string): Date | null {
+export function parseDueDateValue(value: string): Date | null {
   const date = parseDueDate(value);
   if (date) return date;
 
@@ -66,7 +66,7 @@ export function formatHoursUntilDue(
   value: string,
   now: Date = new Date(),
 ): string {
-  const due = parseDueDateForCountdown(value);
+  const due = parseDueDateValue(value);
   if (!due) return "";
 
   const diffMs = due.getTime() - now.getTime();

@@ -97,7 +97,7 @@ export default function Home() {
           <ThemedButton
             variant="outline"
             accessibilityLabel={`Drafts, ${draftCount}`}
-            onPress={() => router.push("/drafts")}
+            onPress={() => router.navigate("/drafts")}
           >
             {`Drafts (${draftCount})`}
           </ThemedButton>
@@ -157,6 +157,12 @@ export default function Home() {
             <TodoListItem
               todo={item}
               completing={completingId === item.id}
+              onPress={() =>
+                router.navigate({
+                  pathname: "/todos/edit/[id]",
+                  params: { id: item.id },
+                })
+              }
               onMarkDone={() => void handleMarkDone(item)}
             />
           )}
@@ -168,7 +174,7 @@ export default function Home() {
         icon="add"
         accessibilityLabel="New todo"
         offset={spacing.xl}
-        onPress={() => router.push("/todos/new")}
+        onPress={() => router.navigate("/todos/new")}
       />
     </ThemedView>
   );

@@ -11,6 +11,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+// Keep the tabs underneath modals opened from a deep link.
+export const unstable_settings = {
+  anchor: "(tabs)",
+};
+
 export default function RootLayout() {
   const { colors, mode } = useTheme();
   const insets = useSafeAreaInsets();
@@ -99,6 +104,13 @@ export default function RootLayout() {
             <Stack.Screen
               name="explore"
               options={{
+                contentStyle: { backgroundColor: colors.colorBase100 },
+              }}
+            />
+            <Stack.Screen
+              name="todos/edit/[id]"
+              options={{
+                presentation: "modal",
                 contentStyle: { backgroundColor: colors.colorBase100 },
               }}
             />

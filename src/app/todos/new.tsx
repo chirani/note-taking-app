@@ -1,3 +1,4 @@
+import DueDateField from "@/components/DueDateField";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import MarkdownToolbar from "@/components/MarkdownToolbar";
 import {
@@ -7,13 +8,11 @@ import {
   ThemedTextInput,
   ThemedView,
 } from "@/components/ui";
-import { fontSizes, spacing } from "@/config/ui";
+import { spacing } from "@/config/ui";
 import { createDraft, createTodo } from "@/db";
 import { useDb } from "@/hooks/useDb";
 import { useTheme } from "@/hooks/theme";
-import { formatDueDate, toISODateTime } from "@/lib/date";
-import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { DateTimePicker } from "@expo/ui/community/datetime-picker";
+import { toISODateTime } from "@/lib/date";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -21,7 +20,6 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   View,
 } from "react-native";
@@ -42,20 +40,14 @@ const endOfNextMonth = (): Date => {
   return date;
 };
 
-/** Whether the device/locale displays times in 24-hour format. */
-const uses24HourTime = new Intl.DateTimeFormat(undefined, { hour: "numeric" })
-  .formatToParts(new Date(2020, 0, 1, 13))
-  .every((part) => part.type !== "dayPeriod");
-
 export default function NewTodoScreen() {
   const db = useDb();
-  const { colors, mode } = useTheme();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const editorRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [dueDate, setDueDate] = useState(() => endOfNextMonth());
-  const [pickerStep, setPickerStep] = useState<"date" | "time" | null>(null);
   const [styleState, setStyleState] = useState<StyleState | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -165,52 +157,7 @@ export default function NewTodoScreen() {
             maxLength={200}
             returnKeyType="next"
           />
-          <View
-            style={[
-              styles.dueDateRow,
-              {
-                backgroundColor: colors.colorBase200,
-                borderColor: colors.colorBase300,
-              },
-            ]}
-            onTouchStart={Keyboard.dismiss}
-          >
-            <View style={styles.dueDateLabel}>
-              <Ionicons
-                name="calendar-outline"
-                size={fontSizes.regular}
-                color={colors.colorBaseContent}
-              />
-              <ThemedText size="small">Due date</ThemedText>
-            </View>
-            {Platform.OS === "ios" ? (
-              <DateTimePicker
-                mode="datetime"
-                display="compact"
-                value={dueDate}
-                onValueChange={(_event, date) => setDueDate(date)}
-                themeVariant={mode}
-                accentColor={colors.colorPrimary}
-              />
-            ) : (
-              <Pressable
-                style={styles.dueDateTrigger}
-                accessibilityRole="button"
-                accessibilityLabel={`Due date: ${formatDueDate(dueDate)}`}
-                onPress={() => {
-                  Keyboard.dismiss();
-                  setPickerStep("date");
-                }}
-              >
-                <ThemedText size="small">{formatDueDate(dueDate)}</ThemedText>
-                <Ionicons
-                  name="chevron-down"
-                  size={fontSizes.small}
-                  color={colors.colorBaseContent}
-                />
-              </Pressable>
-            )}
-          </View>
+          <DueDateField value={dueDate} onChange={setDueDate} />
           <View>
             <MarkdownEditor
               ref={editorRef}
@@ -235,39 +182,6 @@ export default function NewTodoScreen() {
           ]}
         ></View>
       </KeyboardAvoidingView>
-      {Platform.OS === "android" && pickerStep === "date" && (
-        <DateTimePicker
-          mode="date"
-          presentation="dialog"
-          value={dueDate}
-          onValueChange={(_event, date) => {
-            setDueDate(date);
-            setPickerStep("time");
-          }}
-          onDismiss={() => setPickerStep(null)}
-          themeVariant={mode}
-          accentColor={colors.colorPrimary}
-          positiveButton={{ label: "Next" }}
-          negativeButton={{ label: "Cancel" }}
-        />
-      )}
-      {Platform.OS === "android" && pickerStep === "time" && (
-        <DateTimePicker
-          mode="time"
-          presentation="dialog"
-          value={dueDate}
-          is24Hour={uses24HourTime}
-          onValueChange={(_event, date) => {
-            setDueDate(date);
-            setPickerStep(null);
-          }}
-          onDismiss={() => setPickerStep(null)}
-          themeVariant={mode}
-          accentColor={colors.colorPrimary}
-          positiveButton={{ label: "Set" }}
-          negativeButton={{ label: "Cancel" }}
-        />
-      )}
     </ThemedView>
   );
 }
@@ -290,27 +204,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
     borderTopWidth: 1,
-  },
-  dueDateRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  dueDateLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-  },
-  dueDateTrigger: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
   },
   toolbar: {
     marginBottom: 0,
