@@ -26,6 +26,15 @@ export async function listOpenTodos(db: AppDatabase): Promise<Todo[]> {
     .orderBy(asc(todos.dueDate), desc(todos.id));
 }
 
+/** Completed todos, most recently completed first. */
+export async function listDoneTodos(db: AppDatabase): Promise<Todo[]> {
+  return db
+    .select()
+    .from(todos)
+    .where(eq(todos.status, "done"))
+    .orderBy(desc(todos.updatedAt), desc(todos.id));
+}
+
 export async function getTodo(
   db: AppDatabase,
   id: number,

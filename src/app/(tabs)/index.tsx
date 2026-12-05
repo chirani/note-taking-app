@@ -1,5 +1,10 @@
 import TodoListItem from "@/components/TodoListItem";
-import { ThemedButton, ThemedText, ThemedView } from "@/components/ui";
+import {
+  ThemedButton,
+  ThemedText,
+  ThemedTextInput,
+  ThemedView,
+} from "@/components/ui";
 import FloatingActionButton from "@/components/ui/FloatingActionButton";
 import { spacing } from "@/config/ui";
 import { updateTodo, type Todo } from "@/db";
@@ -7,9 +12,10 @@ import { useDb } from "@/hooks/useDb";
 import { useTheme } from "@/hooks/theme";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useTodos } from "@/hooks/useTodos";
+import { markdownPreview } from "@/lib/text";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -27,6 +33,7 @@ export default function Home() {
   const todosQuery = useTodos();
   const draftsQuery = useDrafts();
   const firstFocusRef = useRef(true);
+  const [query, setQuery] = useState("");
   const [completingId, setCompletingId] = useState<number | null>(null);
   const [lastDone, setLastDone] = useState<{
     id: number;
@@ -86,12 +93,38 @@ export default function Home() {
     }, [queryClient]),
   );
 
-  const todos = todosQuery.data ?? [];
+  const todos = useMemo(() => todosQuery.data ?? [], [todosQuery.data]);
   const draftCount = draftsQuery.data?.length ?? 0;
+  const searchTerm = query.trim().toLowerCase();
+  const filteredTodos = useMemo(() => {
+    if (!searchTerm) return todos;
+
+    return todos.filter(
+      (todo) =>
+        todo.title.toLowerCase().includes(searchTerm) ||
+        markdownPreview(todo.body ?? "")
+          .toLowerCase()
+          .includes(searchTerm) ||
+        todo.tags.some((tag) => tag.toLowerCase().includes(searchTerm)),
+    );
+  }, [todos, searchTerm]);
 
   return (
     <ThemedView style={{ flex: 1, gap: spacing.md }}>
       <ThemedView style={styles.header} />
+      <View style={styles.searchBar}>
+        <ThemedTextInput
+          icon="search"
+          placeholder="Search todos"
+          value={query}
+          onChangeText={setQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          clearButtonMode="while-editing"
+          accessibilityLabel="Search todos"
+        />
+      </View>
       {draftCount > 0 && (
         <View style={styles.draftsBar}>
           <ThemedButton
@@ -149,9 +182,19 @@ export default function Home() {
             Todos will show up here.
           </ThemedText>
         </View>
+      ) : filteredTodos.length === 0 ? (
+        <View style={styles.centered}>
+          <ThemedText>No matching todos</ThemedText>
+          <ThemedText
+            size="small"
+            style={[styles.centeredText, styles.secondary]}
+          >
+            Try a different search.
+          </ThemedText>
+        </View>
       ) : (
         <FlatList
-          data={todos}
+          data={filteredTodos}
           keyExtractor={(todo) => `todo-${todo.id}`}
           renderItem={({ item }) => (
             <TodoListItem
@@ -185,6 +228,10 @@ const styles = StyleSheet.create({
     height: 50,
     width: "100%",
     borderBottomWidth: 2,
+  },
+  searchBar: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
   },
   draftsBar: {
     paddingHorizontal: spacing.xl,

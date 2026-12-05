@@ -6,6 +6,7 @@ import { useTheme } from "@/hooks/theme";
 import { formatDueDateValue, formatHoursUntilDue } from "@/lib/date";
 import { markdownPreview } from "@/lib/text";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -22,6 +23,11 @@ export interface TodoListItemProps {
   onPress?: () => void;
   /** Marks the todo as done. The row leaves the open list afterwards. */
   onMarkDone?: () => void;
+  /**
+   * Replaces the hold-to-complete button with custom actions, such as the
+   * restore/delete controls on the archive screen.
+   */
+  actions?: ReactNode;
   /** Shows a spinner on the Done button while the update is saved. */
   completing?: boolean;
 }
@@ -31,6 +37,7 @@ const TodoListItem: React.FC<TodoListItemProps> = ({
   todo,
   onPress,
   onMarkDone,
+  actions,
   completing = false,
 }) => {
   const { colors } = useTheme();
@@ -106,7 +113,9 @@ const TodoListItem: React.FC<TodoListItemProps> = ({
             </View>
           )}
         </Pressable>
-        {onMarkDone && (
+        {actions ? (
+          <View style={styles.actions}>{actions}</View>
+        ) : onMarkDone ? (
           <View style={styles.actions}>
             <HoldToConfirmButton
               label="Hold to complete"
@@ -127,7 +136,7 @@ const TodoListItem: React.FC<TodoListItemProps> = ({
               }}
             />
           </View>
-        )}
+        ) : null}
       </ThemedView>
     </Animated.View>
   );

@@ -309,6 +309,7 @@ export default function DesignScreen() {
           </ThemedText>
           <ThemedTextInput placeholder="email" />
           <ThemedTextInput placeholder="username" />
+          <ThemedTextInput icon="search" placeholder="Search" />
           <View style={{ height: 100 }} />
         </View>
       </ThemedScrollView>

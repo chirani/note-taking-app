@@ -407,24 +407,31 @@ Behavior notes:
 A `TextInput` inside an animated border wrapper. The border color eases from the
 resting color to the theme's secondary color on focus, and back on blur.
 
-| Prop       | Type             | Default | Description                                   |
-| ---------- | ---------------- | ------- | --------------------------------------------- |
-| `hasError` | `boolean`        | `false` | Uses `colorError` as the resting border color |
-| …rest      | `TextInputProps` | —       | Forwarded to React Native `TextInput`         |
+| Prop        | Type               | Default                   | Description                                   |
+| ----------- | ------------------ | ------------------------- | --------------------------------------------- |
+| `hasError`  | `boolean`          | `false`                   | Uses `colorError` as the resting border color |
+| `icon`      | `IoniconsIconName` | —                         | Optional leading decorative Ionicon           |
+| `iconColor` | `string`           | `colors.colorBaseContent` | Icon tint                                     |
+| …rest       | `TextInputProps`   | —                         | Forwarded to React Native `TextInput`         |
 
 Structure and metrics:
 
-- Wrapper: `Animated.View`, `borderWidth: 1.5`, `borderRadius: 8`
+- Wrapper: `Animated.View`, `borderWidth: 1.5`, `borderRadius: 8`, row layout with
+  centered items
+- With an icon, the wrapper adds `paddingLeft: 14`, the icon gets
+  `marginRight: spacing.md`, and the input drops its left padding
 - Resting border: `colorError` when `hasError`, otherwise `colorBase300`
 - Focused border: `colorSecondary`, animated with `withTiming` over 500 ms
 - Input: `height: 50`, `paddingHorizontal: 14`, `fontSize: fontSizes.regular` (18)
 - Placeholder color: `colorBaseContent`
-- `style` applies to the inner `TextInput`; `hasError`, `onFocus` and `onBlur` are
-  consumed by the component and not forwarded as native props
+- `style` applies to the inner `TextInput`; `hasError`, `icon`, `iconColor`,
+  `onFocus` and `onBlur` are consumed by the component and not forwarded as
+  native props
 
 ```tsx
 <ThemedTextInput placeholder="email" keyboardType="email-address" />
 <ThemedTextInput placeholder="password" secureTextEntry hasError={isInvalid} />
+<ThemedTextInput icon="search" placeholder="Search" />
 ```
 
 ---

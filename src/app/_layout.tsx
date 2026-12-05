@@ -102,6 +102,12 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen
+              name="archive"
+              options={{
+                contentStyle: { backgroundColor: colors.colorBase100 },
+              }}
+            />
+            <Stack.Screen
               name="explore"
               options={{
                 contentStyle: { backgroundColor: colors.colorBase100 },

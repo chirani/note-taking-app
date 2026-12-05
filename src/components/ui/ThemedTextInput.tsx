@@ -1,5 +1,9 @@
-import { fontSizes } from "@/config/ui";
+import { fontSizes, spacing } from "@/config/ui";
 import { useTheme } from "@/hooks/theme";
+import {
+  Ionicons,
+  IoniconsIconName,
+} from "@react-native-vector-icons/ionicons";
 import { StyleSheet, TextInput, TextInputProps } from "react-native";
 import Animated, {
   interpolateColor,
@@ -11,10 +15,16 @@ import Animated, {
 export interface ThemedTextInputProps extends TextInputProps {
   /** Renders the border in the theme's error color. */
   hasError?: boolean;
+  /** Optional leading decorative Ionicon. */
+  icon?: IoniconsIconName;
+  /** Icon color. Defaults to the theme's `colorBaseContent`. */
+  iconColor?: string;
 }
 
 const ThemedTextInput: React.FC<ThemedTextInputProps> = ({
   hasError,
+  icon,
+  iconColor,
   style,
   onFocus,
   onBlur,
@@ -43,7 +53,21 @@ const ThemedTextInput: React.FC<ThemedTextInputProps> = ({
   };
 
   return (
-    <Animated.View style={[textInputStyles.container, animatedStyle]}>
+    <Animated.View
+      style={[
+        textInputStyles.container,
+        icon ? textInputStyles.containerWithIcon : null,
+        animatedStyle,
+      ]}
+    >
+      {icon && (
+        <Ionicons
+          name={icon}
+          size={fontSizes.regular}
+          color={iconColor ?? colors.colorBaseContent}
+          style={textInputStyles.icon}
+        />
+      )}
       <TextInput
         {...inputProps}
         placeholderTextColor={colors.colorBaseContent}
@@ -57,6 +81,7 @@ const ThemedTextInput: React.FC<ThemedTextInputProps> = ({
         }}
         style={[
           textInputStyles.input,
+          icon ? textInputStyles.inputWithIcon : null,
           { color: colors.colorBaseContent },
           style,
         ]}
@@ -67,13 +92,26 @@ const ThemedTextInput: React.FC<ThemedTextInputProps> = ({
 
 const textInputStyles = StyleSheet.create({
   container: {
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1.5,
     borderRadius: 8,
   },
+  containerWithIcon: {
+    paddingLeft: 14,
+  },
+  icon: {
+    marginRight: spacing.md,
+  },
   input: {
+    flex: 1,
     height: 50,
     paddingHorizontal: 14,
     fontSize: fontSizes.regular,
+  },
+  inputWithIcon: {
+    paddingLeft: 0,
+    paddingRight: 14,
   },
 });
 

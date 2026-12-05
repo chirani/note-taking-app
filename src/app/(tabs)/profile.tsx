@@ -4,6 +4,7 @@ import { setThemeMode } from "@/db";
 import { useTheme } from "@/hooks/theme";
 import { useDb } from "@/hooks/useDb";
 import { Ionicons } from "@react-native-vector-icons/ionicons/static";
+import { router } from "expo-router";
 import { TouchableOpacity } from "react-native";
 
 export default function Profile() {
@@ -44,6 +45,30 @@ export default function Profile() {
               />
             )}
           </ThemedText>
+        </ThemedView>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={{ marginTop: spacing.lg }}
+        accessibilityRole="button"
+        accessibilityLabel="Archive completed todos"
+        onPress={() => router.navigate("/archive")}
+      >
+        <ThemedView
+          style={{
+            alignItems: "center",
+            padding: spacing.xl,
+            backgroundColor: colors.colorBase200,
+            borderRadius: 4,
+            justifyContent: "space-between",
+            flexDirection: "row",
+          }}
+        >
+          <ThemedText size="small">Archive</ThemedText>
+          <Ionicons
+            size={24}
+            color={colors.colorBaseContent}
+            name="chevron-forward"
+          />
         </ThemedView>
       </TouchableOpacity>
     </ThemedView>
