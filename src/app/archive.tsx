@@ -17,6 +17,8 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Modal,
+  Pressable,
   StyleSheet,
   View,
 } from "react-native";
@@ -31,6 +33,7 @@ export default function ArchiveScreen() {
   const archived = archivedQuery.data ?? [];
   const [restoringId, setRestoringId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Todo | null>(null);
 
   const handleRestore = async (todo: Todo) => {
     if (restoringId !== null || deletingId !== null) return;
@@ -63,14 +66,15 @@ export default function ArchiveScreen() {
   const handleDelete = (todo: Todo) => {
     if (restoringId !== null || deletingId !== null) return;
 
-    Alert.alert("Delete todo?", "This todo will be removed permanently.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => void confirmDelete(todo),
-      },
-    ]);
+    setPendingDelete(todo);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!pendingDelete) return;
+
+    const todo = pendingDelete;
+    setPendingDelete(null);
+    void confirmDelete(todo);
   };
 
   const close = () => {
@@ -170,6 +174,53 @@ export default function ArchiveScreen() {
           contentContainerStyle={styles.content}
         />
       )}
+      {pendingDelete && (
+        <Modal
+          visible
+          transparent
+          animationType="fade"
+          onRequestClose={() => setPendingDelete(null)}
+        >
+          <Pressable
+            style={styles.backdrop}
+            accessibilityLabel="Dismiss delete confirmation"
+            onPress={() => setPendingDelete(null)}
+          >
+            <Pressable
+              style={[
+                styles.card,
+                {
+                  backgroundColor: colors.colorBase100,
+                  borderColor: colors.colorBase300,
+                },
+              ]}
+              onPress={(event) => event.stopPropagation()}
+            >
+              <ThemedText size="h3">Delete todo?</ThemedText>
+              <ThemedText size="small" style={styles.message}>
+                {`"${pendingDelete.title}" will be removed permanently.`}
+              </ThemedText>
+              <View style={styles.dialogActions}>
+                <ThemedButton
+                  size="sm"
+                  variant="transparent"
+                  onPress={() => setPendingDelete(null)}
+                >
+                  Cancel
+                </ThemedButton>
+                <ThemedButton
+                  size="sm"
+                  color={colors.colorError}
+                  accessibilityLabel={`Delete ${pendingDelete.title}`}
+                  onPress={handleConfirmDelete}
+                >
+                  Delete
+                </ThemedButton>
+              </View>
+            </Pressable>
+          </Pressable>
+        </Modal>
+      )}
     </ThemedView>
   );
 }
@@ -200,6 +251,29 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
+  },
+  backdrop: {
+    flex: 1,
+    justifyContent: "center",
+    padding: spacing.xl,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+  },
+  card: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  message: {
+    opacity: 0.7,
+  },
+  dialogActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: spacing.md,
   },
   centered: {
     flex: 1,
