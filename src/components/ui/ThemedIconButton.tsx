@@ -19,7 +19,7 @@ interface IconButtonDimensions {
   icon: number;
 }
 
-const iconButtonSizes: Record<IconButtonSize, IconButtonDimensions> = {
+export const iconButtonSizes: Record<IconButtonSize, IconButtonDimensions> = {
   sm: { box: 32, radius: 4, icon: 16 },
   md: { box: 40, radius: 6, icon: 20 },
   lg: { box: 48, radius: 8, icon: 24 },

@@ -215,6 +215,7 @@ export default function Home() {
       )}
       <FloatingActionButton
         icon="add"
+        pulse
         accessibilityLabel="New todo"
         offset={spacing.xl}
         onPress={() => router.navigate("/todos/new")}
