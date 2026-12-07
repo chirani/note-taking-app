@@ -23,6 +23,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { useSoundEffect } from "@/hooks/useSoundEffect";
 
 const ItemSeparator = () => <View style={styles.itemSeparator} />;
 
@@ -30,6 +31,7 @@ export default function Home() {
   const db = useDb();
   const { colors } = useTheme();
   const queryClient = useQueryClient();
+  const soundEffect = useSoundEffect();
   const todosQuery = useTodos();
   const draftsQuery = useDrafts();
   const firstFocusRef = useRef(true);
@@ -55,6 +57,7 @@ export default function Home() {
       await updateTodo(db, todo.id, { status: "done" });
       setLastDone({ id: todo.id, title: todo.title });
       await queryClient.invalidateQueries({ queryKey: ["todos"] });
+      soundEffect.play("success");
     } catch (error) {
       console.error("Failed to mark todo as done", error);
       Alert.alert("Couldn't update todo", "Please try again.");
