@@ -1,4 +1,4 @@
-import ParticleBurst from "@/components/ParticleBurst";
+import ParticleBurst from "@/components/effects/ParticleBurst";
 
 /** Vivid orange tones that stay bright against both light and dark themes. */
 const ORANGE_GLITTER_COLORS = ["#f97316", "#fb923c", "#fdba74"] as const;

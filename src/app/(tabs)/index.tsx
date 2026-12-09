@@ -1,4 +1,4 @@
-import OrangeGlitterBurst from "@/components/OrangeGlitterBurst";
+import OrangeGlitterBurst from "@/components/effects/OrangeGlitterBurst";
 import TodoListItem from "@/components/TodoListItem";
 import TodoPreviewCard from "@/components/TodoPreviewCard";
 import {
