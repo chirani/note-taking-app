@@ -1,3 +1,4 @@
+import OrangeGlitterBurst from "@/components/OrangeGlitterBurst";
 import TodoListItem from "@/components/TodoListItem";
 import TodoPreviewCard from "@/components/TodoPreviewCard";
 import {
@@ -39,6 +40,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [completingId, setCompletingId] = useState<number | null>(null);
   const [previewTodo, setPreviewTodo] = useState<Todo | null>(null);
+  const [glitterRun, setGlitterRun] = useState(0);
   const [lastDone, setLastDone] = useState<{
     id: number;
     title: string;
@@ -58,6 +60,7 @@ export default function Home() {
     try {
       await updateTodo(db, todo.id, { status: "done" });
       setLastDone({ id: todo.id, title: todo.title });
+      setGlitterRun((run) => run + 1);
       await queryClient.invalidateQueries({ queryKey: ["todos"] });
       soundEffect.play("success");
     } catch (error) {
@@ -67,6 +70,7 @@ export default function Home() {
       setCompletingId(null);
     }
   };
+  const handleGlitterFinished = useCallback(() => setGlitterRun(0), []);
 
   const handleUndo = async () => {
     if (!lastDone) return;
@@ -234,6 +238,12 @@ export default function Home() {
         offset={spacing.xl}
         onPress={() => router.navigate("/todos/new")}
       />
+      {glitterRun > 0 && (
+        <OrangeGlitterBurst
+          key={glitterRun}
+          onFinished={handleGlitterFinished}
+        />
+      )}
     </ThemedView>
   );
 }

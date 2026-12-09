@@ -15,7 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 /** How long the Done button must be held before the todo is completed. */
-const HOLD_DURATION_MS = 3000;
+const HOLD_DURATION_MS = 2000;
 
 export interface TodoListItemProps {
   todo: Todo;

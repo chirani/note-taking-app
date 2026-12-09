@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 /** How long the Delete button must be held before the draft is removed. */
-const HOLD_DURATION_MS = 3000;
+const HOLD_DURATION_MS = 2000;
 
 export interface DraftListItemProps {
   draft: Draft;
