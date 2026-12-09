@@ -19,7 +19,7 @@ const HOLD_DURATION_MS = 3000;
 
 export interface TodoListItemProps {
   todo: Todo;
-  /** Opens the todo for editing when the summary is pressed. */
+  /** Opens a preview of the todo when the summary is pressed. */
   onPress?: () => void;
   /** Marks the todo as done. The row leaves the open list afterwards. */
   onMarkDone?: () => void;
@@ -64,9 +64,9 @@ const TodoListItem: React.FC<TodoListItemProps> = ({
           onPress={onPress}
           disabled={!onPress}
           accessibilityRole={onPress ? "button" : undefined}
-          accessibilityLabel={onPress ? `Edit ${todo.title}` : undefined}
+          accessibilityLabel={onPress ? `Preview ${todo.title}` : undefined}
           accessibilityHint={
-            onPress ? "Opens this todo for editing" : undefined
+            onPress ? "Opens a preview of this todo" : undefined
           }
           onPressIn={() => {
             if (onPress) scale.set(withSpring(0.97));

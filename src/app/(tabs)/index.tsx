@@ -1,4 +1,5 @@
 import TodoListItem from "@/components/TodoListItem";
+import TodoPreviewCard from "@/components/TodoPreviewCard";
 import {
   ThemedButton,
   ThemedText,
@@ -37,6 +38,7 @@ export default function Home() {
   const firstFocusRef = useRef(true);
   const [query, setQuery] = useState("");
   const [completingId, setCompletingId] = useState<number | null>(null);
+  const [previewTodo, setPreviewTodo] = useState<Todo | null>(null);
   const [lastDone, setLastDone] = useState<{
     id: number;
     title: string;
@@ -203,17 +205,26 @@ export default function Home() {
             <TodoListItem
               todo={item}
               completing={completingId === item.id}
-              onPress={() =>
-                router.navigate({
-                  pathname: "/todos/edit/[id]",
-                  params: { id: item.id },
-                })
-              }
+              onPress={() => setPreviewTodo(item)}
               onMarkDone={() => void handleMarkDone(item)}
             />
           )}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={styles.content}
+        />
+      )}
+      {previewTodo && (
+        <TodoPreviewCard
+          todo={previewTodo}
+          onClose={() => setPreviewTodo(null)}
+          onEdit={() => {
+            const { id } = previewTodo;
+            setPreviewTodo(null);
+            router.navigate({
+              pathname: "/todos/edit/[id]",
+              params: { id },
+            });
+          }}
         />
       )}
       <FloatingActionButton
