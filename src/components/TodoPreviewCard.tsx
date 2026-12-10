@@ -3,7 +3,12 @@ import { fontSizes, spacing } from "@/config/ui";
 import { Spacing } from "@/constants/theme";
 import type { Todo } from "@/db";
 import { useTheme } from "@/hooks/theme";
-import { formatDueDateValue, formatHoursUntilDue } from "@/lib/date";
+import {
+  formatDueDateValue,
+  formatDueTimeValue,
+  formatHoursUntilDue,
+  formatTimeUntilDue,
+} from "@/lib/date";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useMemo } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
@@ -19,6 +24,11 @@ export interface TodoPreviewCardProps {
   onClose: () => void;
   /** Opens the todo for editing. */
   onEdit: () => void;
+  /**
+   * `"full"` shows the whole due date; `"time"` shows only the time of day,
+   * e.g. `due 3:45 PM (in 2 hours)`, for screens where the day is implied.
+   */
+  dueDateDisplay?: "full" | "time";
 }
 
 /**
@@ -29,10 +39,22 @@ const TodoPreviewCard: React.FC<TodoPreviewCardProps> = ({
   todo,
   onClose,
   onEdit,
+  dueDateDisplay = "full",
 }) => {
   const { colors } = useTheme();
-  const timeLeft = formatHoursUntilDue(todo.dueDate);
+  const timeLeft =
+    dueDateDisplay === "time"
+      ? formatTimeUntilDue(todo.dueDate)
+      : formatHoursUntilDue(todo.dueDate);
   const overdue = timeLeft.startsWith("overdue");
+  const dueLabel =
+    dueDateDisplay === "time"
+      ? `due ${formatDueTimeValue(todo.dueDate)}${
+          timeLeft ? ` (${timeLeft})` : ""
+        }`
+      : timeLeft
+        ? `${formatDueDateValue(todo.dueDate)} (${timeLeft})`
+        : formatDueDateValue(todo.dueDate);
 
   const markdownStyle = useMemo<MarkdownStyle>(
     () => ({
@@ -118,9 +140,7 @@ const TodoPreviewCard: React.FC<TodoPreviewCardProps> = ({
                   overdue && { color: colors.colorError, opacity: 1 },
                 ]}
               >
-                {timeLeft
-                  ? `${formatDueDateValue(todo.dueDate)} (${timeLeft})`
-                  : formatDueDateValue(todo.dueDate)}
+                {dueLabel}
               </ThemedText>
             </View>
 

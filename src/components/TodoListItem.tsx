@@ -3,7 +3,12 @@ import { ThemedText, ThemedView } from "@/components/ui";
 import { spacing } from "@/config/ui";
 import type { Todo } from "@/db";
 import { useTheme } from "@/hooks/theme";
-import { formatDueDateValue, formatHoursUntilDue } from "@/lib/date";
+import {
+  formatDueDateValue,
+  formatDueTimeValue,
+  formatHoursUntilDue,
+  formatTimeUntilDue,
+} from "@/lib/date";
 import { markdownPreview } from "@/lib/text";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import type { ReactNode } from "react";
@@ -30,6 +35,11 @@ export interface TodoListItemProps {
   actions?: ReactNode;
   /** Shows a spinner on the Done button while the update is saved. */
   completing?: boolean;
+  /**
+   * `"full"` shows the whole due date; `"time"` shows only the time of day,
+   * e.g. `due 3:45 PM (in 2 hours)`, for screens where the day is implied.
+   */
+  dueDateDisplay?: "full" | "time";
 }
 
 /** A summary row for a todo: title, body preview, due date, tags, Done hold. */
@@ -39,10 +49,22 @@ const TodoListItem: React.FC<TodoListItemProps> = ({
   onMarkDone,
   actions,
   completing = false,
+  dueDateDisplay = "full",
 }) => {
   const { colors } = useTheme();
   const preview = todo.body ? markdownPreview(todo.body) : "";
-  const timeLeft = formatHoursUntilDue(todo.dueDate);
+  const timeLeft =
+    dueDateDisplay === "time"
+      ? formatTimeUntilDue(todo.dueDate)
+      : formatHoursUntilDue(todo.dueDate);
+  const dueLabel =
+    dueDateDisplay === "time"
+      ? `due ${formatDueTimeValue(todo.dueDate)}${
+          timeLeft ? ` (${timeLeft})` : ""
+        }`
+      : timeLeft
+        ? `${formatDueDateValue(todo.dueDate)} (${timeLeft})`
+        : formatDueDateValue(todo.dueDate);
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -94,9 +116,7 @@ const TodoListItem: React.FC<TodoListItemProps> = ({
                 color={colors.colorBaseContent}
               />
               <ThemedText size="small" style={styles.secondary}>
-                {timeLeft
-                  ? `${formatDueDateValue(todo.dueDate)} (${timeLeft})`
-                  : formatDueDateValue(todo.dueDate)}
+                {dueLabel}
               </ThemedText>
             </View>
           </View>

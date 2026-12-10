@@ -38,6 +38,22 @@ export function formatDueDateValue(value: string): string {
   return date ? formatDueDate(date) : value;
 }
 
+const dueTimeFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/** For use when the day is already implied, e.g. `3:45 PM` on the Today tab. */
+export const formatDueTime = (date: Date): string =>
+  dueTimeFormatter.format(date);
+
+/** Formats a stored due date's time of day, falling back to the raw value. */
+export function formatDueTimeValue(value: string): string {
+  const date = parseDueDateValue(value);
+  return date ? formatDueTime(date) : value;
+}
+
 const HOUR_MS = 60 * 60 * 1000;
 
 /**
@@ -58,11 +74,31 @@ export function parseDueDateValue(value: string): Date | null {
 }
 
 /**
- * A human-readable countdown to a stored due date, e.g. `due in 25 hours` or
- * `overdue by 3 hours`. Hours are rounded to the nearest whole hour. Returns an
- * empty string when the value cannot be parsed, so callers can skip it.
+ * Whether a stored due date falls before tonight's local midnight. Overdue
+ * values count. Returns `false` when the value cannot be parsed.
  */
-export function formatHoursUntilDue(
+export function isDueByEndOfToday(
+  value: string,
+  now: Date = new Date(),
+): boolean {
+  const due = parseDueDateValue(value);
+  if (!due) return false;
+
+  const endOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  );
+  return due.getTime() < endOfToday.getTime();
+}
+
+/**
+ * A human-readable countdown to a stored due date without the leading "due",
+ * e.g. `in 25 hours` or `overdue by 3 hours`. Hours are rounded to the nearest
+ * whole hour. Returns an empty string when the value cannot be parsed, so
+ * callers can skip it.
+ */
+export function formatTimeUntilDue(
   value: string,
   now: Date = new Date(),
 ): string {
@@ -76,15 +112,25 @@ export function formatHoursUntilDue(
   if (!Number.isFinite(hours)) return "";
 
   if (hours === 0) {
-    return diffMs >= 0
-      ? "due in less than 1 hour"
-      : "overdue by less than 1 hour";
+    return diffMs >= 0 ? "in less than 1 hour" : "overdue by less than 1 hour";
   }
 
   const unit = hours === 1 ? "hour" : "hours";
-  return diffMs >= 0
-    ? `due in ${hours} ${unit}`
-    : `overdue by ${hours} ${unit}`;
+  return diffMs >= 0 ? `in ${hours} ${unit}` : `overdue by ${hours} ${unit}`;
+}
+
+/**
+ * A human-readable countdown to a stored due date, e.g. `due in 25 hours` or
+ * `overdue by 3 hours`. Returns an empty string when the value cannot be
+ * parsed, so callers can skip it.
+ */
+export function formatHoursUntilDue(
+  value: string,
+  now: Date = new Date(),
+): string {
+  const timeLeft = formatTimeUntilDue(value, now);
+  if (!timeLeft) return "";
+  return timeLeft.startsWith("overdue") ? timeLeft : `due ${timeLeft}`;
 }
 
 /**
