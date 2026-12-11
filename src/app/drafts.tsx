@@ -1,10 +1,5 @@
 import DraftListItem from "@/components/DraftListItem";
-import {
-  ThemedButton,
-  ThemedIconButton,
-  ThemedText,
-  ThemedView,
-} from "@/components/ui";
+import { Navbar, ThemedButton, ThemedText, ThemedView } from "@/components/ui";
 import { spacing } from "@/config/ui";
 import { deleteDraft, type Draft } from "@/db";
 import { useDb } from "@/hooks/useDb";
@@ -56,18 +51,14 @@ export default function DraftsScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ThemedView
-        style={[styles.header, { borderBottomColor: colors.colorBase300 }]}
-      >
-        <ThemedIconButton
+      <Navbar align="center">
+        <Navbar.Icon
           icon="chevron-back"
-          variant="transparent"
           accessibilityLabel="Back"
           onPress={close}
         />
-        <ThemedText size="h3">Drafts</ThemedText>
-        <View style={styles.headerSpacer} />
-      </ThemedView>
+        <Navbar.Title>Drafts</Navbar.Title>
+      </Navbar>
       {draftsQuery.isPending ? (
         <View style={styles.centered}>
           <ActivityIndicator color={colors.colorPrimary} />
@@ -123,17 +114,6 @@ export default function DraftsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   content: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,

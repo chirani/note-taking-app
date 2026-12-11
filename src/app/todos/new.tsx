@@ -2,9 +2,8 @@ import DueDateField from "@/components/DueDateField";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import MarkdownToolbar from "@/components/MarkdownToolbar";
 import {
-  ThemedIconButton,
+  Navbar,
   ThemedScrollView,
-  ThemedText,
   ThemedTextInput,
   ThemedView,
 } from "@/components/ui";
@@ -117,24 +116,20 @@ export default function NewTodoScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ThemedView
-        style={[styles.header, { borderBottomColor: colors.colorBase300 }]}
-      >
-        <ThemedIconButton
+      <Navbar align="center">
+        <Navbar.Icon
           icon="chevron-back"
-          variant="transparent"
           accessibilityLabel="Cancel"
           onPress={() => router.back()}
         />
-        <ThemedText size="h3">New todo</ThemedText>
-        <ThemedIconButton
+        <Navbar.Title>New todo</Navbar.Title>
+        <Navbar.Icon
           icon="checkmark"
-          variant="transparent"
           accessibilityLabel="Save todo"
           disabled={!canSave}
           onPress={handleSave}
         />
-      </ThemedView>
+      </Navbar>
       <MarkdownToolbar
         editorRef={editorRef}
         state={styleState}
@@ -187,14 +182,6 @@ export default function NewTodoScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-  },
   content: {
     padding: spacing.xl,
     gap: spacing.lg,

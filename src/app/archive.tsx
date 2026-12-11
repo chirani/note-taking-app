@@ -1,10 +1,5 @@
 import TodoListItem from "@/components/TodoListItem";
-import {
-  ThemedButton,
-  ThemedIconButton,
-  ThemedText,
-  ThemedView,
-} from "@/components/ui";
+import { Navbar, ThemedButton, ThemedText, ThemedView } from "@/components/ui";
 import { spacing } from "@/config/ui";
 import { deleteTodo, updateTodo, type Todo } from "@/db";
 import { useArchivedTodos } from "@/hooks/useArchivedTodos";
@@ -89,18 +84,14 @@ export default function ArchiveScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ThemedView
-        style={[styles.header, { borderBottomColor: colors.colorBase300 }]}
-      >
-        <ThemedIconButton
+      <Navbar align="center">
+        <Navbar.Icon
           icon="chevron-back"
-          variant="transparent"
           accessibilityLabel="Back"
           onPress={close}
         />
-        <ThemedText size="h3">Archive</ThemedText>
-        <View style={styles.headerSpacer} />
-      </ThemedView>
+        <Navbar.Title>Archive</Navbar.Title>
+      </Navbar>
       {archivedQuery.isPending ? (
         <View style={styles.centered}>
           <ActivityIndicator color={colors.colorPrimary} />
@@ -226,17 +217,6 @@ export default function ArchiveScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   content: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,

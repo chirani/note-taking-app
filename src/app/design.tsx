@@ -1,5 +1,6 @@
 import MarkdownEditor from "@/components/MarkdownEditor";
 import {
+  Navbar,
   ThemedButton,
   ThemedCheckbox,
   ThemedIconButton,
@@ -39,6 +40,39 @@ export default function DesignScreen() {
         contentContainerStyle={{ paddingHorizontal: 16 }}
       >
         <View style={{ height: 100 }} />
+        <View style={{ marginBottom: 16 }}>
+          <ThemedText
+            size="h3"
+            color={colors.colorSecondary}
+            style={{ marginBottom: 16 }}
+          >
+            Navbar Styles
+          </ThemedText>
+          <View style={{ gap: 16 }}>
+            <Navbar>
+              <Navbar.Icon icon="chevron-back" accessibilityLabel="Back" />
+              <Navbar.Title>Start aligned</Navbar.Title>
+              <Navbar.Subtitle>With a subtitle</Navbar.Subtitle>
+              <Navbar.Icon
+                icon="ellipsis-horizontal"
+                accessibilityLabel="More"
+              />
+            </Navbar>
+            <Navbar align="center">
+              <Navbar.Icon icon="chevron-back" accessibilityLabel="Back" />
+              <Navbar.Icon
+                icon="calendar-outline"
+                accessibilityLabel="Calendar"
+              />
+              <Navbar.Title>Centered</Navbar.Title>
+              <Navbar.Icon icon="search" accessibilityLabel="Search" />
+              <Navbar.Icon icon="checkmark" accessibilityLabel="Save" />
+            </Navbar>
+            <Navbar align="center">
+              <Navbar.Title>Title only</Navbar.Title>
+            </Navbar>
+          </View>
+        </View>
         <View style={{ marginBottom: 16 }}>
           <ThemedText
             size="h3"

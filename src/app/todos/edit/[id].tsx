@@ -2,8 +2,8 @@ import DueDateField from "@/components/DueDateField";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import MarkdownToolbar from "@/components/MarkdownToolbar";
 import {
+  Navbar,
   ThemedButton,
-  ThemedIconButton,
   ThemedScrollView,
   ThemedText,
   ThemedTextInput,
@@ -16,7 +16,7 @@ import { useTheme } from "@/hooks/theme";
 import { parseDueDateValue, toISODateTime } from "@/lib/date";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -41,23 +41,28 @@ const closeScreen = () => {
   }
 };
 
-/** The back button and title, optionally with a trailing action. */
-const ScreenHeader: React.FC<{ right?: ReactNode }> = ({ right }) => {
-  const { colors } = useTheme();
-
+/** The close button and title, optionally with a save action. */
+const ScreenHeader: React.FC<{
+  onSave?: () => void;
+  saveDisabled?: boolean;
+}> = ({ onSave, saveDisabled }) => {
   return (
-    <ThemedView
-      style={[styles.header, { borderBottomColor: colors.colorBase300 }]}
-    >
-      <ThemedIconButton
+    <Navbar align="center">
+      <Navbar.Icon
         icon="close"
-        variant="transparent"
         accessibilityLabel="Close"
         onPress={closeScreen}
       />
-      <ThemedText size="h3">Edit todo</ThemedText>
-      {right ?? <View style={styles.headerSpacer} />}
-    </ThemedView>
+      <Navbar.Title>Edit todo</Navbar.Title>
+      {onSave && (
+        <Navbar.Icon
+          icon="checkmark"
+          accessibilityLabel="Save todo"
+          disabled={saveDisabled}
+          onPress={onSave}
+        />
+      )}
+    </Navbar>
   );
 };
 
@@ -201,17 +206,7 @@ const TodoEditor: React.FC<{ todo: Todo }> = ({ todo }) => {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <ScreenHeader
-        right={
-          <ThemedIconButton
-            icon="checkmark"
-            variant="transparent"
-            accessibilityLabel="Save todo"
-            disabled={!canSave}
-            onPress={handleSave}
-          />
-        }
-      />
+      <ScreenHeader onSave={handleSave} saveDisabled={!canSave} />
       <MarkdownToolbar
         editorRef={editorRef}
         state={styleState}
@@ -328,17 +323,6 @@ export default function EditTodoScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-  },
-  headerSpacer: {
-    width: 40,
-  },
   content: {
     padding: spacing.xl,
     gap: spacing.lg,
