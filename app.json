@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "obsidi3",
-    "slug": "obsidi3",
+    "name": "Awal",
+    "slug": "awal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "obsidi3",
+    "scheme": "awal",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.anonymous.obsidi3"
+      "bundleIdentifier": "com.anonymous.awal"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.obsidi3"
+      "package": "com.anonymous.awal"
     },
     "plugins": [
       "expo-router",

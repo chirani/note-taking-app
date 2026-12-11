@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../../drizzle/migrations";
 import * as schema from "./schema";
 
-export const DATABASE_NAME = "obsidi3.db";
+export const DATABASE_NAME = "awal.db";
 
 export type AppDatabase = ExpoSQLiteDatabase<typeof schema>;
 

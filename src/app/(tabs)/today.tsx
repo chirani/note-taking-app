@@ -117,9 +117,6 @@ export default function Today() {
 
   return (
     <ThemedView style={{ flex: 1, gap: spacing.md }}>
-      <ThemedView
-        style={[styles.header, { borderBottomColor: colors.colorBase300 }]}
-      />
       {lastDone && (
         <View style={styles.undoBar}>
           <ThemedText
