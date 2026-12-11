@@ -120,7 +120,7 @@ export default function Home() {
 
   return (
     <ThemedView style={{ flex: 1, gap: spacing.md }}>
-      <View style={[styles.searchBar, { marginStart: spacing.lg }]}>
+      <View style={[styles.searchBar, { marginTop: spacing.lg }]}>
         <ThemedTextInput
           icon="search"
           placeholder="Search todos"
