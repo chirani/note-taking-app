@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "awal",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#208AEF",
+    "backgroundColor": "#0f172a",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.anonymous.awal"
@@ -21,14 +21,14 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.awal",
-      "backgroundColor": "#208AEF"
+      "backgroundColor": "#0f172a"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0f172a",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
