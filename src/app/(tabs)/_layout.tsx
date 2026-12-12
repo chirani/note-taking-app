@@ -10,10 +10,20 @@ export default function TabLayout() {
 
   // The tabs may be mounted as the anchor underneath the index or onboarding
   // screen. Only lift the splash once they are focused and onboarding is done.
+  // Wait two frames so the native tab screen has painted first; on Android the
+  // splash returns to the window immediately, which can reveal a black frame.
   useEffect(() => {
-    if (isFocused && completed !== false) {
-      hideSplashOnce();
-    }
+    if (!isFocused || completed === false) return;
+
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(hideSplashOnce);
+    });
+
+    return () => {
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
+    };
   }, [completed, isFocused]);
 
   return (

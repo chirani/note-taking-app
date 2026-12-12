@@ -12,11 +12,18 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { SQLiteProvider, type SQLiteDatabase } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
 import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Match the native window behind the app with the theme as early as possible,
+// before the first screen is shown on Android.
+void SystemUI.setBackgroundColorAsync(
+  useTheme.getState().colors.colorBase100,
+).catch(() => {});
 
 // Keep the tabs underneath modals opened from a deep link.
 export const unstable_settings = {
@@ -63,6 +70,10 @@ export default function RootLayout() {
     return () => clearTimeout(timeout);
   }, [completed]);
 
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.colorBase100).catch(() => {});
+  }, [colors.colorBase100]);
+
   if (dbError) {
     return (
       <View
@@ -99,7 +110,7 @@ export default function RootLayout() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.colorBase100 }}>
       <View
         style={{ height: insets.top, backgroundColor: colors.colorPrimary }}
       />
@@ -109,9 +120,18 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
+              contentStyle: { backgroundColor: colors.colorBase100 },
             }}
           >
-            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="(tabs)"
+              options={{
+                // The index route only redirects, so there is nothing to
+                // animate from. Skipping the transition avoids exposing the
+                // native window while the tabs paint.
+                animation: "none",
+              }}
+            />
             <Stack.Screen
               name="onboarding"
               options={{
@@ -119,46 +139,19 @@ export default function RootLayout() {
                 // animate over the tabs while the splash screen is lifted.
                 animation: "none",
                 gestureEnabled: false,
-                contentStyle: { backgroundColor: colors.colorBase100 },
               }}
             />
-            <Stack.Screen
-              name="design"
-              options={{
-                contentStyle: { backgroundColor: colors.colorBase100 },
-              }}
-            />
-            <Stack.Screen
-              name="drafts"
-              options={{
-                contentStyle: { backgroundColor: colors.colorBase100 },
-              }}
-            />
-            <Stack.Screen
-              name="archive"
-              options={{
-                contentStyle: { backgroundColor: colors.colorBase100 },
-              }}
-            />
-            <Stack.Screen
-              name="explore"
-              options={{
-                contentStyle: { backgroundColor: colors.colorBase100 },
-              }}
-            />
+            <Stack.Screen name="design" />
+            <Stack.Screen name="drafts" />
+            <Stack.Screen name="archive" />
+            <Stack.Screen name="explore" />
             <Stack.Screen
               name="todos/edit/[id]"
-              options={{
-                presentation: "modal",
-                contentStyle: { backgroundColor: colors.colorBase100 },
-              }}
+              options={{ presentation: "modal" }}
             />
             <Stack.Screen
               name="draft/edit/[id]"
-              options={{
-                presentation: "modal",
-                contentStyle: { backgroundColor: colors.colorBase100 },
-              }}
+              options={{ presentation: "modal" }}
             />
           </Stack>
         </QueryProvider>

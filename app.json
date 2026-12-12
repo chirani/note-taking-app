@@ -7,6 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "awal",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#208AEF",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.anonymous.awal"
@@ -19,7 +20,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.awal"
+      "package": "com.anonymous.awal",
+      "backgroundColor": "#208AEF"
     },
     "plugins": [
       "expo-router",
@@ -32,6 +34,7 @@
         }
       ],
       "expo-sqlite",
+      "expo-system-ui",
       "expo-status-bar",
       "expo-web-browser",
       "@react-native-vector-icons/material-design-icons",
