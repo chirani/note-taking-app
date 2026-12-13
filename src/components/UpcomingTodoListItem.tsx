@@ -65,60 +65,69 @@ const UpcomingTodoListItem: React.FC<UpcomingTodoListItemProps> = ({
           pressed && onPress && { backgroundColor: colors.colorBase200 },
         ]}
       >
-        <ThemedText numberOfLines={1}>{todo.title}</ThemedText>
-        {preview.length > 0 && (
-          <ThemedText size="x-small" numberOfLines={1} style={styles.secondary}>
-            {preview}
-          </ThemedText>
-        )}
-        <View style={styles.metaRow}>
-          <Ionicons
-            name="time-outline"
-            size={16}
-            color={colors.colorBaseContent}
-          />
-          <ThemedText
-            size="small"
-            numberOfLines={1}
-            style={[styles.secondary, styles.metaText]}
-          >
-            {dueLabel}
-          </ThemedText>
+        <View>
+          <ThemedText numberOfLines={1}>{todo.title}</ThemedText>
+          {preview.length > 0 && (
+            <ThemedText
+              size="x-small"
+              numberOfLines={1}
+              style={styles.secondary}
+            >
+              {preview}
+            </ThemedText>
+          )}
+          <View style={styles.metaRow}>
+            <Ionicons
+              name="time-outline"
+              size={16}
+              color={colors.colorBaseContent}
+            />
+            <ThemedText
+              size="small"
+              numberOfLines={1}
+              style={[styles.secondary, styles.metaText]}
+            >
+              {dueLabel}
+            </ThemedText>
+          </View>
+          {todo.tags.length > 0 && (
+            <View style={styles.tags}>
+              {todo.tags.map((tag, index) => (
+                <ThemedView
+                  key={`${tag}-${index}`}
+                  style={[styles.tag, { backgroundColor: colors.colorBase300 }]}
+                >
+                  <ThemedText size="small">{tag}</ThemedText>
+                </ThemedView>
+              ))}
+            </View>
+          )}
         </View>
-        {todo.tags.length > 0 && (
-          <View style={styles.tags}>
-            {todo.tags.map((tag, index) => (
-              <ThemedView
-                key={`${tag}-${index}`}
-                style={[styles.tag, { backgroundColor: colors.colorBase300 }]}
-              >
-                <ThemedText size="small">{tag}</ThemedText>
-              </ThemedView>
-            ))}
+        <View style={{ flex: 1 }} />
+        {onMarkDone && (
+          <View style={styles.actions}>
+            <HoldToConfirmButton
+              iconOnly
+              icon="checkmark"
+              label="Hold to complete"
+              color={colors.colorAccent}
+              holdDuration={HOLD_DURATION_MS}
+              pending={completing}
+              onConfirm={onMarkDone}
+              accessibilityLabel={`Hold to mark ${todo.title} as done`}
+              accessibilityHint={`Press and hold for ${
+                HOLD_DURATION_MS / 1000
+              } seconds`}
+              accessibilityActions={[
+                { name: "activate", label: "Mark as done" },
+              ]}
+              onAccessibilityAction={(event) => {
+                if (event.nativeEvent.actionName === "activate") onMarkDone();
+              }}
+            />
           </View>
         )}
       </Pressable>
-      {onMarkDone && (
-        <View style={styles.actions}>
-          <HoldToConfirmButton
-            iconOnly
-            icon="checkmark"
-            label="Hold to complete"
-            color={colors.colorAccent}
-            holdDuration={HOLD_DURATION_MS}
-            pending={completing}
-            onConfirm={onMarkDone}
-            accessibilityLabel={`Hold to mark ${todo.title} as done`}
-            accessibilityHint={`Press and hold for ${
-              HOLD_DURATION_MS / 1000
-            } seconds`}
-            accessibilityActions={[{ name: "activate", label: "Mark as done" }]}
-            onAccessibilityAction={(event) => {
-              if (event.nativeEvent.actionName === "activate") onMarkDone();
-            }}
-          />
-        </View>
-      )}
     </ThemedView>
   );
 };
@@ -135,6 +144,9 @@ const styles = StyleSheet.create({
   },
   summary: {
     flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     gap: spacing.xs,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,

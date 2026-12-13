@@ -184,7 +184,6 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     borderRadius: 6,
-
     paddingHorizontal: 16,
     paddingVertical: 10,
     alignItems: "center",
@@ -192,7 +191,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   iconOnly: {
-    width: 44,
+    width: 88,
     height: 44,
     borderRadius: 22,
     paddingHorizontal: 0,

@@ -276,6 +276,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: spacing.xl,
+    marginHorizontal: spacing.lg,
   },
   sectionHeader: {
     marginTop: spacing.lg,
