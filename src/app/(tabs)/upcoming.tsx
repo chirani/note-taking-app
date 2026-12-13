@@ -1,7 +1,7 @@
 import ConfettiBurst from "@/components/effects/ConfettiBurst";
 import OrangeGlitterBurst from "@/components/effects/OrangeGlitterBurst";
-import TodoListItem from "@/components/TodoListItem";
 import TodoPreviewCard from "@/components/TodoPreviewCard";
+import UpcomingTodoListItem from "@/components/UpcomingTodoListItem";
 import { ThemedButton, ThemedText, ThemedView } from "@/components/ui";
 import { spacing } from "@/config/ui";
 import { updateTodo, type Todo } from "@/db";
@@ -25,8 +25,6 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-
-const ItemSeparator = () => <View style={styles.itemSeparator} />;
 
 interface UpcomingSection {
   key: string;
@@ -214,11 +212,11 @@ export default function Upcoming() {
         <SectionList
           sections={sections}
           keyExtractor={(todo) => `upcoming-todo-${todo.id}`}
-          renderItem={({ item }) => (
-            <TodoListItem
+          renderItem={({ item, index, section }) => (
+            <UpcomingTodoListItem
               todo={item}
               completing={completingId === item.id}
-              dueDateDisplay="time"
+              showDivider={index < section.data.length - 1}
               onPress={() => setPreviewTodo(item)}
               onMarkDone={() => void handleMarkDone(item)}
             />
@@ -228,7 +226,6 @@ export default function Upcoming() {
               {`${section.title} (${section.data.length})`}
             </ThemedText>
           )}
-          ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={styles.content}
           stickySectionHeadersEnabled={false}
         />
@@ -278,18 +275,14 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   content: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
     paddingBottom: spacing.xl,
   },
   sectionHeader: {
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xl,
     fontWeight: "600",
     opacity: 0.7,
-  },
-  itemSeparator: {
-    height: spacing.md,
   },
   centered: {
     flex: 1,

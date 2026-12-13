@@ -44,6 +44,11 @@ export interface HoldToConfirmButtonProps extends Omit<
   color?: string;
   /** Color of the progress fill. Defaults to the theme's `colorError`. */
   progressColor?: string;
+  /**
+   * Renders as a compact circular icon-only button. The label is hidden, so
+   * pass an explicit `accessibilityLabel`; the icon defaults to a checkmark.
+   */
+  iconOnly?: boolean;
 }
 
 /**
@@ -60,6 +65,7 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
   icon,
   color,
   progressColor,
+  iconOnly = false,
   style,
   accessibilityState,
   accessibilityLabel,
@@ -71,6 +77,7 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
   const { colors } = useTheme();
   const accentColor = color ?? colors.colorPrimary;
   const labelColor = colors.colorBase100;
+  const leadingIcon = icon ?? (iconOnly ? "checkmark" : undefined);
 
   const scale = useSharedValue(1);
   const progress = useSharedValue(0);
@@ -137,6 +144,7 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
         }}
         style={(state) => [
           styles.button,
+          iconOnly && styles.iconOnly,
           { backgroundColor: accentColor, borderColor: accentColor },
           typeof style === "function" ? style(state) : style,
         ]}
@@ -152,10 +160,16 @@ const HoldToConfirmButton: React.FC<HoldToConfirmButtonProps> = ({
           />
         )}
         <View style={[styles.content, pending && styles.contentHidden]}>
-          {icon && (
-            <Ionicons name={icon} size={fontSizes.regular} color={labelColor} />
+          {leadingIcon && (
+            <Ionicons
+              name={leadingIcon}
+              size={fontSizes.regular}
+              color={labelColor}
+            />
           )}
-          <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+          {!iconOnly && (
+            <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+          )}
         </View>
         {pending && (
           <View pointerEvents="none" style={styles.spinnerOverlay}>
@@ -176,6 +190,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+  },
+  iconOnly: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
   content: {
     flexDirection: "row",
