@@ -6,6 +6,10 @@ export const toISODateTime = (date: Date): string =>
     date.getHours(),
   )}:${pad(date.getMinutes())}`;
 
+/** Local `YYYY-MM-DD` for a calendar day, used to group todos by date. */
+export const toLocalDayKey = (date: Date): string =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
 /** Parses a stored `YYYY-MM-DDTHH:mm` due date as a local time. */
 export function parseDueDate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
@@ -90,6 +94,60 @@ export function isDueByEndOfToday(
     now.getDate() + 1,
   );
   return due.getTime() < endOfToday.getTime();
+}
+
+/**
+ * Whether a stored due date falls on or after tomorrow's local midnight.
+ * Overdue and due-today values return `false`; values that cannot be parsed
+ * return `false` as well.
+ */
+export function isDueAfterToday(
+  value: string,
+  now: Date = new Date(),
+): boolean {
+  const due = parseDueDateValue(value);
+  if (!due) return false;
+
+  const endOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  );
+  return due.getTime() >= endOfToday.getTime();
+}
+
+function ordinalSuffix(value: number): string {
+  const mod100 = value % 100;
+  if (mod100 >= 11 && mod100 <= 13) return "th";
+
+  switch (value % 10) {
+    case 1:
+      return "st";
+    case 2:
+      return "nd";
+    case 3:
+      return "rd";
+    default:
+      return "th";
+  }
+}
+
+const dayHeadingFormatter = new Intl.DateTimeFormat(undefined, {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** e.g. `January 26th, 2027`, for a day heading that groups todos. */
+export function formatDayHeading(date: Date): string {
+  return dayHeadingFormatter
+    .formatToParts(date)
+    .map((part) =>
+      part.type === "day"
+        ? `${part.value}${ordinalSuffix(Number(part.value))}`
+        : part.value,
+    )
+    .join("");
 }
 
 /**

@@ -1,3 +1,4 @@
+import ConfettiBurst from "@/components/effects/ConfettiBurst";
 import OrangeGlitterBurst from "@/components/effects/OrangeGlitterBurst";
 import TodoListItem from "@/components/TodoListItem";
 import TodoPreviewCard from "@/components/TodoPreviewCard";
@@ -33,6 +34,7 @@ export default function Today() {
   const [completingId, setCompletingId] = useState<number | null>(null);
   const [previewTodo, setPreviewTodo] = useState<Todo | null>(null);
   const [glitterRun, setGlitterRun] = useState(0);
+  const [confettiRun, setConfettiRun] = useState(0);
   const [lastDone, setLastDone] = useState<{
     id: number;
     title: string;
@@ -59,16 +61,32 @@ export default function Today() {
     return () => clearTimeout(timeout);
   }, [now]);
 
+  // Used by the completion handler to detect when the tab will be emptied.
+  const todos = useMemo(() => todosQuery.data ?? [], [todosQuery.data]);
+  const dueToday = useMemo(
+    () => todos.filter((todo) => isDueByEndOfToday(todo.dueDate, now)),
+    [todos, now],
+  );
+
   const handleMarkDone = async (todo: Todo) => {
     if (completingId !== null) return;
+
+    // Finishing the last todo due today clears the tab: celebrate it.
+    const isLast = dueToday.length === 1;
 
     setCompletingId(todo.id);
     try {
       await updateTodo(db, todo.id, { status: "done" });
       setLastDone({ id: todo.id, title: todo.title });
-      setGlitterRun((run) => run + 1);
+      //Confetti or Glitter : Runs Confetti if it is the last item
+      if (isLast) {
+        soundEffect.play("confetti");
+        setConfettiRun((run) => run + 1);
+      } else {
+        soundEffect.play("success");
+        setGlitterRun((run) => run + 1);
+      }
       await queryClient.invalidateQueries({ queryKey: ["todos"] });
-      soundEffect.play("success");
     } catch (error) {
       console.error("Failed to mark todo as done", error);
       Alert.alert("Couldn't update todo", "Please try again.");
@@ -77,6 +95,7 @@ export default function Today() {
     }
   };
   const handleGlitterFinished = useCallback(() => setGlitterRun(0), []);
+  const handleConfettiFinished = useCallback(() => setConfettiRun(0), []);
 
   const handleUndo = async () => {
     if (!lastDone) return;
@@ -109,14 +128,8 @@ export default function Today() {
     }, [queryClient]),
   );
 
-  const todos = useMemo(() => todosQuery.data ?? [], [todosQuery.data]);
-  const dueToday = useMemo(
-    () => todos.filter((todo) => isDueByEndOfToday(todo.dueDate, now)),
-    [todos, now],
-  );
-
   return (
-    <ThemedView style={{ flex: 1, gap: spacing.md }}>
+    <ThemedView style={{ flex: 1, gap: spacing.md, paddingTop: spacing.xl }}>
       {lastDone && (
         <View style={styles.undoBar}>
           <ThemedText
@@ -200,6 +213,9 @@ export default function Today() {
           key={glitterRun}
           onFinished={handleGlitterFinished}
         />
+      )}
+      {confettiRun > 0 && (
+        <ConfettiBurst key={confettiRun} onFinished={handleConfettiFinished} />
       )}
     </ThemedView>
   );

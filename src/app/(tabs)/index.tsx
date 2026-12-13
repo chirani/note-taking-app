@@ -1,3 +1,4 @@
+import ConfettiBurst from "@/components/effects/ConfettiBurst";
 import OrangeGlitterBurst from "@/components/effects/OrangeGlitterBurst";
 import TodoListItem from "@/components/TodoListItem";
 import TodoPreviewCard from "@/components/TodoPreviewCard";
@@ -41,6 +42,7 @@ export default function Home() {
   const [completingId, setCompletingId] = useState<number | null>(null);
   const [previewTodo, setPreviewTodo] = useState<Todo | null>(null);
   const [glitterRun, setGlitterRun] = useState(0);
+  const [confettiRun, setConfettiRun] = useState(0);
   const [lastDone, setLastDone] = useState<{
     id: number;
     title: string;
@@ -53,14 +55,27 @@ export default function Home() {
     return () => clearTimeout(timeout);
   }, [lastDone]);
 
+  // Used by the completion handler to detect when the inbox will be emptied.
+  const todos = useMemo(() => todosQuery.data ?? [], [todosQuery.data]);
+
   const handleMarkDone = async (todo: Todo) => {
     if (completingId !== null) return;
+
+    // Finishing the very last open todo clears the inbox: celebrate it.
+    const isLast = todos.length === 1;
 
     setCompletingId(todo.id);
     try {
       await updateTodo(db, todo.id, { status: "done" });
       setLastDone({ id: todo.id, title: todo.title });
-      setGlitterRun((run) => run + 1);
+      //Confetti or Glitter : Runs Confetti if it is the last item
+      if (isLast) {
+        soundEffect.play("confetti");
+        setConfettiRun((run) => run + 1);
+      } else {
+        soundEffect.play("success");
+        setGlitterRun((run) => run + 1);
+      }
       await queryClient.invalidateQueries({ queryKey: ["todos"] });
       soundEffect.play("success");
     } catch (error) {
@@ -71,6 +86,7 @@ export default function Home() {
     }
   };
   const handleGlitterFinished = useCallback(() => setGlitterRun(0), []);
+  const handleConfettiFinished = useCallback(() => setConfettiRun(0), []);
 
   const handleUndo = async () => {
     if (!lastDone) return;
@@ -102,7 +118,6 @@ export default function Home() {
     }, [queryClient]),
   );
 
-  const todos = useMemo(() => todosQuery.data ?? [], [todosQuery.data]);
   const draftCount = draftsQuery.data?.length ?? 0;
   const searchTerm = query.trim().toLowerCase();
   const filteredTodos = useMemo(() => {
@@ -242,6 +257,9 @@ export default function Home() {
           key={glitterRun}
           onFinished={handleGlitterFinished}
         />
+      )}
+      {confettiRun > 0 && (
+        <ConfettiBurst key={confettiRun} onFinished={handleConfettiFinished} />
       )}
     </ThemedView>
   );

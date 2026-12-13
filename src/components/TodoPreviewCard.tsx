@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
   card: {
     padding: Spacing.three,
     maxHeight: "80%",
+    maxWidth: "90%",
     borderWidth: 1,
     borderRadius: 12,
     overflow: "hidden",
