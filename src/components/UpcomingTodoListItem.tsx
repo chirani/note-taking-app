@@ -65,7 +65,7 @@ const UpcomingTodoListItem: React.FC<UpcomingTodoListItemProps> = ({
           pressed && onPress && { backgroundColor: colors.colorBase200 },
         ]}
       >
-        <View>
+        <View style={{ flex: 1 }}>
           <ThemedText numberOfLines={1}>{todo.title}</ThemedText>
           {preview.length > 0 && (
             <ThemedText
@@ -103,7 +103,7 @@ const UpcomingTodoListItem: React.FC<UpcomingTodoListItemProps> = ({
             </View>
           )}
         </View>
-        <View style={{ flex: 1 }} />
+
         {onMarkDone && (
           <View style={styles.actions}>
             <HoldToConfirmButton
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: spacing.xs,
+    gap: spacing.lg,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
   },
@@ -175,7 +175,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   actions: {
-    paddingRight: spacing.xl,
     justifyContent: "center",
   },
 });
