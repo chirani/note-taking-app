@@ -6,6 +6,7 @@ import {
 } from "@/db";
 import { useOnboarding } from "@/hooks/onboarding";
 import { hydrateThemeMode, useTheme } from "@/hooks/theme";
+import { configureNotifications, useNotifications } from "@/notifications";
 import { hideSplashOnce } from "@/lib/splash";
 import { QueryProvider } from "@/providers/query-provider";
 import { Stack } from "expo-router";
@@ -35,6 +36,16 @@ export default function RootLayout() {
   const completed = useOnboarding((state) => state.completed);
   const insets = useSafeAreaInsets();
   const [dbError, setDbError] = useState<Error | null>(null);
+
+  // Foreground handler/channel setup, plus tap handling (routes to
+  // `data.url`, including when a tap cold-launched the app). Permission
+  // is intentionally not requested here — ask at a natural moment with
+  // `requestNotificationPermissions()` from "@/notifications".
+  useNotifications();
+
+  useEffect(() => {
+    void configureNotifications();
+  }, []);
 
   const initializeDatabase = useCallback(async (db: SQLiteDatabase) => {
     try {

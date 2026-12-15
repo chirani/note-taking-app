@@ -38,7 +38,9 @@
       "expo-status-bar",
       "expo-web-browser",
       "@react-native-vector-icons/material-design-icons",
-      "expo-audio"
+      "expo-audio",
+      "expo-notifications",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
